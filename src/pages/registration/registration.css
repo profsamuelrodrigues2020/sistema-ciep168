@@ -1,0 +1,82 @@
+
+.collum{
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #999;
+   padding: 10px;
+    margin-bottom: 10px;
+   
+    border-radius: 10px;
+}
+
+.content-row{
+    display: flex;
+    justify-content: space-between;
+}
+
+.content-colom{
+  display: flex;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #999;
+    border-radius: 10px;
+    flex-direction: column;
+    justify-content: start;
+}
+
+.content-rowStart  textarea{
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+
+
+
+
+.form-registration img{
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.form-registration label{
+  margin-bottom: 0;
+  font-size: 1.4em;
+}
+
+
+
+.form-registration input:disabled{
+  cursor: not-allowed;
+}
+
+.form-registration button{
+  max-width: 600px;
+}
+
+.form-registration input, textarea, select{
+  margin-bottom: 1em;
+  padding: 0.7em;
+  border:0;
+  border-radius: 5px;
+  max-width: 600px;
+}
+
+.form-registration  textarea{
+  max-width: 100%;
+}
+
+.form-registration input:disabled{
+  cursor: not-allowed;
+  background-color: #fff;
+}
+
+.form-registration input[type="radio"]{
+    cursor: pointer;
+}
+
+p{
+    font-size: 20px;
+}
+
+
+

@@ -1,7 +1,7 @@
 import { useState, createContext, useEffect } from 'react';
-import { auth, db } from '../services/firebaseConnect';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+//import { auth, db } from '../services/firebaseConnect';
+//import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+//import { doc, getDoc, setDoc } from 'firebase/firestore'
 
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'

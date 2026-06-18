@@ -1,35 +1,28 @@
 
 import { useState, useEffect, useContext  } from 'react'
-import Header from '../../components/header/header.jsx'
-import Title from '../../components/title/title.jsx'
 import {FiFileText} from 'react-icons/fi'
-
-import {AuthContext} from '../../contexts/auth.jsx'
-import { db } from '../../services/firebaseConnect.js'
-import {collection, getDocs, getDoc, doc, addDoc, updateDoc} from 'firebase/firestore'
-
+import { toast } from 'react-toastify'
 import { useParams, useNavigate } from 'react-router-dom'
 
-import { toast } from 'react-toastify'
+import Header from '../../components/header/header.jsx'
+import Title from '../../components/title/title.jsx'
 
-import api from '../../database/api.js'
+import {AuthContext} from '../../contexts/auth.jsx'
+
+
+import dbOcorrencia from "../../database/ocorrencias.js";
+import dbAlunos from "../../database/alunos.js";
+import dbProfessores from "../../database/professores.js";
+import dbDisciplinas from "../../database/disciplinas.js";
+
 import dataFormat from '../../utils/dataFormat.js'
 
 import './registration.css';
-
-const listRef = collection(db, "customers");
 
 export default function Registration(){
   const { user } = useContext(AuthContext);
   const { id } = useParams();
   const navigate = useNavigate();
-
-  const [customers, setCustomers] = useState([])
-  const [loadCustomer, setLoadCustomer] = useState(true);
- 
-  const [assunto, setAssunto] = useState('Suporte')
-  const [idCustomer, setIdCustomer] = useState(false)
-  const [customerSelected, setCustomerSelected] = useState(0)
 
   const [alunos, setAlunos] = useState([]);
   const [professores, setProfessores] = useState([]);
@@ -52,10 +45,10 @@ export default function Registration(){
   
   
     useEffect(() => {
-    async function loadalunos(){
+    async function loadData(){
       setLoading(true);
       let listaAlunos = []
-      await api.get("/alunos")
+      await dbAlunos.find()
       .then(response => {
         listaAlunos = response.data
         if(listaAlunos.length === 0){
@@ -72,7 +65,7 @@ export default function Registration(){
       
 
       let listaProfessores = []
-      await api.get("/professores")
+      await dbProfessores.find()
       .then(response => {
         listaProfessores = response.data
         if(listaProfessores.length === 0){
@@ -87,7 +80,7 @@ export default function Registration(){
       setProfesorSelecionado(listaProfessores[0].name);
 
       let listaDisciplinas = []
-      await api.get("/disciplinas")
+      await dbDisciplinas.find()
       .then(response => {
         listaDisciplinas = response.data
         if(listaDisciplinas.length === 0){
@@ -104,121 +97,50 @@ export default function Registration(){
       setLoading(false);
     }
 
-    loadalunos();
+    loadData();
 
     return () => { }
   }, [])
 
- 
-
-
-  function handleOptionChange(e){
-    setStatus(e.target.value);
+  function handleChangeAluno(e){
+    setAlunoSelecionado(alunos[e.target.value].nome)
+    setTurma(alunos[e.target.value].turma);
   }
-
-  function handleChangeSelect(e){
-    setAssunto(e.target.value)
-  }
-
-  function hnadleChangeCustomer(e){
-    setCustomerSelected(e.target.value)
-    console.log(customers[e.target.value].nomeFantasia);
-  }
-
-  function hnadleChangeAluno(e){
-    setAlunoSelecionado(e.target.value)
-    setTurma(alunos[e.target.value].turma)
-   
-  }
-
-  function hnadleChangeDisciplina(e){
-    setDisciplinaSelecionada(e.target.value)
-  }
-
   async function handleRegister(e){
     e.preventDefault();
-
-    if (frequencia !== "" || comportamento !== "" || rendimento !== "") {
-      
-      const registro = {
-        professor: professorSelecionado,
-        disciplina: disciplinaSelecionada,
-        aluno: alunoSelecionado,
-        turma: turma,
-        status: status,
-        data:dataFormat(new Date()),
-        progresso,
-      }
-
-      if (listaFrequencia.length > 0) {
-        registro.frequencia = listaFrequencia
-      }
-
-      if (listaComportamento.length > 0) {
-        registro.comportamento = listaComportamento
-      }
-
-      if (listaRendimento.length > 0) {
-        registro.rendimento = listaRendimento
-      }
-
-      if (complemento !== "") {
-        registro.complemento = complemento
-      }
-
-      console.log(registro)
-
-      return
-    }else{
-      console.log("Nada")
+     console.log(alunoSelecionado)
+     console.log(turma)
+    if (frequencia === "" && comportamento === "" && rendimento === "" && complemento === "") {
+      toast.error("Prencha as informações obrigatórias");
       return
     }
-
-    if(idCustomer){
-      //Atualizando chamado
-      const docRef = doc(db, "chamados", id)
-      await updateDoc(docRef, {
-        cliente: customers[customerSelected].nomeFantasia,
-        clienteId: customers[customerSelected].id,
-        assunto: assunto,
-        complemento: complemento,
-        status: status,
-        userId: user.uid,
-      })
-      .then(() => {
-        toast.info("Chamado atualizado com sucesso!")
-        setCustomerSelected(0);
-        setComplemento('');
-        navigate('/dashboard')
-      })
-      .catch((error) => {
-        toast.error("Ops erro ao atualizar esse chamado!")
-        console.log(error);
-      })
-
-      return;
-    }
-
-
-    //Registrar um chamado
-    await addDoc(collection(db, "chamados"), {
-      created: new Date(),
-      cliente: customers[customerSelected].nomeFantasia,
-      clienteId: customers[customerSelected].id,
-      assunto: assunto,
-      complemento: complemento,
+    const ocorrencia = {
+      professor: professorSelecionado,
+      disciplina: disciplinaSelecionada,
+      aluno: alunoSelecionado,
+      turma: turma,
       status: status,
-      userId: user.uid,
-    })
-    .then(() => {
-      toast.success("Chamado registrado!")
-      setComplemento('')
-      setCustomerSelected(0)
-    })
-    .catch((error) => {
-      toast.error("Ops erro ao registrar, tente mais tarde!")
-      console.log(error);
-    })
+      complemento: complemento,
+      data:dataFormat(new Date()),
+      progresso,
+    }
+    if (listaFrequencia.length > 0) {
+      ocorrencia.frequencia = listaFrequencia
+    }
+    if (listaComportamento.length > 0) {
+      ocorrencia.comportamento = listaComportamento
+    }
+    if (listaRendimento.length > 0) {
+      ocorrencia.rendimento = listaRendimento
+    }
+    if (complemento !== "") {
+      ocorrencia.complemento = complemento
+    }
+    //registrar ocorrência
+    let response = await dbOcorrencia.create(ocorrencia);
+    console.log(response.data.ocorrencia)
+    toast.success(response.data.message);
+    navigate("/dashboard")
   }
 
 
@@ -275,7 +197,7 @@ export default function Registration(){
                     <select value={professorSelecionado} onChange={(e)=>setProfesorSelecionado(e.target.value)}>
                       {professores.map((item, index) => {
                         return(
-                          <option key={index} value={index}>
+                          <option key={index} value={item.name}>
                             {item.name}
                           </option>
                         )
@@ -292,7 +214,7 @@ export default function Registration(){
                   loading ? (
                     <input type="text" disabled={true} value="Carregando..." />
                   ) : (
-                    <select value={disciplinaSelecionada} onChange={(e)=>setDisciplinaSelecionada(e.textarea.value)}>
+                    <select value={disciplinaSelecionada} onChange={(e)=>setDisciplinaSelecionada(e.target.value)}>
                       {disciplinas.map((item, index) => {
                         return(
                           <option key={index} value={index}>
@@ -316,7 +238,7 @@ export default function Registration(){
                   loading ? (
                     <input type="text" disabled={true} value="Carregando..." />
                   ) : (
-                    <select value={alunoSelecionado} onChange={(e)=>setAlunoSelecionado(e.target.value)}>
+                    <select value={alunoSelecionado} onChange={handleChangeAluno}>
                       {alunos.map((item, index) => {
                         return(
                           <option key={index} value={index}>
@@ -429,7 +351,7 @@ export default function Registration(){
                   type="radio"
                   name="radioResponsavel"
                   value="Sim"
-                  onChange={handleOptionChange}
+                  onChange={ (e) => setStatus(e.target.value)}
                   checked={ status === 'Sim' }
                 />
                 <span>Sim</span>
@@ -438,7 +360,7 @@ export default function Registration(){
                   type="radio"
                   name="radioResponsavel"
                   value="Não"
-                  onChange={handleOptionChange}
+                  onChange={(e) => setStatus(e.target.value)}
                   checked={ status === 'Não' }
                 />
                 <span>Não</span>
@@ -451,7 +373,7 @@ export default function Registration(){
                       type="radio"
                       name="radio"
                       value="Aberto"
-                      onChange={handleOptionChange}
+                      onChange={(e) => setProgresso(e.target.value)}
                       checked={ progresso === 'Aberto' }
                     />
                     <span>Aberto</span>
@@ -460,7 +382,7 @@ export default function Registration(){
                       type="radio"
                       name="radio"
                       value="Progresso"
-                      onChange={handleOptionChange}
+                      onChange={(e) => setProgresso(e.target.value)}
                       checked={ progresso === 'Progresso' }
                     />
                     <span>Progresso</span>
@@ -468,17 +390,14 @@ export default function Registration(){
                     <input
                       type="radio"
                       name="radio"
-                      value="Atendido"
-                      onChange={handleOptionChange}
-                      checked={ progresso === 'Atendido' }
+                      value="Concluído"
+                      onChange={(e) => setProgresso(e.target.value)}
+                      checked={ progresso === 'Concluído' }
                     />
                     <span>Concluído</span>
                   </div>
                 </div>
-                
               </div>
-
-              
             <button type="submit">Registrar</button>
           </form>
         </div>

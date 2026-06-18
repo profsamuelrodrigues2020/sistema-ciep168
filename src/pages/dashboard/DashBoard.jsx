@@ -4,34 +4,32 @@ import { Link } from 'react-router-dom'
 
 import Header from '../../components/header/header.jsx'
 import Title from '../../components/title/title.jsx'
-import Modal from '../../components/modal/modal.jsx'
+import Modal from '../../components/modal-ocorrencia/modalOcorrencia.jsx';
 
-import api from "../../database/api.js"
-
+import api from "../../database/api.js";
+import dbOcorrencias from "../../database/ocorrencias.js";
 import './dashboard.css'
 
 export default function Dashboard(){
-  const [alunos, setalunos] = useState([])
+  const [ocorrencias, setOcorrencias] = useState([])
   const [detail, setDetail] = useState()
   const [loading, setLoading] = useState(true);
   const [showPostModal, setShowPostModal] = useState(false);
 
   useEffect(() => {
-    async function loadalunos(){
+    async function loadOcorrencias(){
       let lista = []
       setLoading(true);
-      await api.get("/alunos")
-      //await api.get("/paginas?page=1&limit=5")
+      await dbOcorrencias.find()
       .then(response => {
         lista = response.data
-        setalunos([]);
-        //setLastDocs(response.data.paginacao.paginaAtual +1);
+        setOcorrencias([]);
       })
-      await updateState(lista)
+      updateState(lista)
       setLoading(false);
     }
 
-    loadalunos();
+    loadOcorrencias();
 
     return () => { }
   }, [])
@@ -40,37 +38,27 @@ export default function Dashboard(){
   async function updateState(lista){
 
     if(lista.length > 0){
-      let newAlunos = [];
+      let newOcorrecias = [];
 
-      lista.forEach((aluno) => {
-        newAlunos.push({
-        matricula:aluno.matricula,
-        nome:aluno.nome,
-        turma:aluno.turma,
-        nascimento:aluno.nascimento,
-        sexo:aluno.sexo,
-        endereco:aluno.endereco,
-        fone:aluno.fone,
-        celular:aluno.celular,
-        email:aluno.email,
-        cpf:aluno.cpf,
-        rg:aluno.rg,
-        mae:aluno.mae,
-        mae_cpf:aluno.mae_cpf,
-        mae_fone:aluno.mae_fone,
-        pai:aluno.pai,
-        pai_cpf:aluno.pai_cpf,
-        pai_fone:aluno.pai_fone,
-        responsavel:aluno.responsavel,
-        responsavel_cpf:aluno.responsavel_cpf,
-        responsavel_fone:aluno.responsavel_fone,
-        foto:aluno.foto,
-        foto_url:aluno.foto_url,
-        idade:aluno.idade,
+      lista.forEach((ocorrencia) => {
+        newOcorrecias.push({
+        professor:ocorrencia.professor,
+        disciplina:ocorrencia.disciplina,
+        aluno:ocorrencia.aluno,
+        turma:ocorrencia.turma,
+        status:ocorrencia.status,
+        data:ocorrencia.data,
+        data:ocorrencia.comportamento,
+        complemento:ocorrencia.complemento,
+        progresso:ocorrencia.progresso,
+        frequencia:ocorrencia.frequencia,
+        comportamento:ocorrencia.comportamento,
+        comportamento:ocorrencia.comportamento,
+        rendimento:ocorrencia.rendimento,
         })
       })
       
-      setalunos(alunos => [...alunos, ...newAlunos])
+      setOcorrencias(ocorrencias => [...ocorrencias, ...newOcorrecias])
 
     }
   }
@@ -94,7 +82,7 @@ export default function Dashboard(){
           </Title>
 
           <div className="container dashboard">
-            <span>Buscando alunos...</span>
+            <span>Buscando ocorrências...</span>
           </div>
         </div>
       </div>
@@ -111,9 +99,9 @@ export default function Dashboard(){
         </Title>
 
         <>
-          {alunos.length === 0 ? (
+          {ocorrencias.length === 0 ? (
             <div className="container dashboard">
-              <span>Nenhum aluno encontrado...</span>
+              <span>Nenhuma ocorrência encontrada...</span>
               <Link to="/registration" className="new">
                 <FiPlus color="#FFF" size={25} />
                   Nova Ocorrência
@@ -129,21 +117,28 @@ export default function Dashboard(){
               <table>
                 <thead>
                   <tr>
-                    <th className='right' scope="col">Nome</th>
-                    <th scope="col">Matrícula</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Professor</th>
+                    <th scope="col">Disciplina</th>
+                    <th scope="col">Aluno</th>
                     <th scope="col">Turma</th>
-                    <th scope="col">Idade</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Progresso</th>
                     <th scope="col">Visualizar / Editar</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {alunos.map((item, index) => {
+                  {ocorrencias.map((item, index) => {
                     return(
                       <tr key={index}>
-                        <td className='right' data-label="Nome">{item.nome}</td>
-                        <td data-label="Matrícula">{item.matricula}</td>
+                        <td data-label="Data">{item.data}</td>
+                        <td data-label="Professor">{item.professor}</td>
+                        <td data-label="Disciplina">{item.disciplina}</td>
+                        <td data-label="Aluno">{item.aluno}</td>
                         <td data-label="Turma">{item.turma}</td>
-                        <td data-label="Idade">{item.idade}</td>
+                        <td data-label="Status">{item.status}</td>
+                        <td data-label="Progresso">{item.progresso}</td>
+                        
                         
                         <td data-label="#">
                           <button className="action" style={{ backgroundColor: '#3583f6' }} onClick={ () => toggleModal(item)}>
@@ -166,7 +161,7 @@ export default function Dashboard(){
 
       {showPostModal && (
         <Modal
-          aluno={detail}
+          ocorrencia={detail}
           close={ () => setShowPostModal(!showPostModal) }
         />
       )}
